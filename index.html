@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>元亨康复智能康复评定表 - 骨科术后评估量表</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background: #f9f9f9; color: #333; }
+        .hidden { display: none; }
+        form { max-width: 900px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        fieldset { margin-bottom: 20px; border: 1px solid #ddd; padding: 15px; border-radius: 5px; background: #fafafa; }
+        legend { font-weight: bold; color: #007bff; }
+        label { display: block; margin-top: 10px; font-size: 14px; color: #555; }
+        input, textarea, select { width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; background: #fff; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { background: #007bff; color: white; padding: 10px; text-align: left; font-size: 14px; }
+        td { border: 1px solid #ddd; padding: 10px; text-align: left; font-size: 14px; background: #ffffff; }
+        tr:nth-child(even) td { background: #f2f2f2; }
+        button { padding: 10px 20px; background: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; margin-top: 10px; transition: background 0.3s; }
+        button:hover { background: #218838; }
+        .body-diagram { position: relative; width: 300px; height: 600px; margin: 20px auto; border: 1px solid #ddd; border-radius: 8px; background: #fff; box-shadow: 0 0 5px rgba(0,0,0,0.1); }
+        .body-diagram img { width: 100%; height: 100%; object-fit: contain; }
+        .body-part { position: absolute; background: rgba(255,0,0,0.1); cursor: pointer; border: 1px dashed #ff0000; transition: background 0.3s; border-radius: 5px; }
+        .body-part:hover { background: rgba(255,0,0,0.3); }
+        .body-part::after { content: attr(data-label); position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #333; font-size: 12px; text-align: center; pointer-events: none; }
+        .head { top: 0%; left: 35%; width: 30%; height: 15%; border-radius: 50%; }
+        .torso { top: 15%; left: 20%; width: 60%; height: 40%; }
+        .left-arm { top: 15%; left: 0%; width: 20%; height: 40%; }
+        .right-arm { top: 15%; left: 80%; width: 20%; height: 40%; }
+        .left-leg { top: 55%; left: 20%; width: 30%; height: 45%; }
+        .right-leg { top: 55%; left: 50%; width: 30%; height: 45%; }
+        #front-view, #back-view { text-align: center; }
+        .export-btn { display: block; margin: 20px auto; background: #ffc107; color: #333; }
+        .export-btn:hover { background: #e0a800; }
+        .header-logo { text-align: center; margin-bottom: 20px; background: #007bff; color: white; padding: 10px; border-radius: 5px; }
+        .header-logo h1 { margin: 0; font-size: 24px; }
+        @media (max-width: 768px) { 
+            .body-diagram { width: 200px; height: 400px; }
+            form { padding: 10px; }
+            table { font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <section id="login">
+        <h1>治疗师登录</h1>
+        <form id="login-form">
+            <label>用户名: <input type="text" id="username" value="therapist"></label>
+            <label>密码: <input type="password" id="password" value="password"></label>
+            <button type="submit">登录</button>
+        </form>
+    </section>
+
+    <section id="main" class="hidden">
+        <h1>患者管理</h1>
+        
+        <fieldset id="patient-creation">
+            <legend>创建患者档案</legend>
+            <label>姓名: <input type="text" id="patient-name"></label>
+            <label>年龄: <input type="number" id="patient-age"></label>
+            <label>性别: <select id="patient-gender"><option>男</option><option>女</option><option>其他</option></select></label>
+            <label>职业: <input type="text" id="patient-occupation"></label>
+            <label>联系方式: <input type="text" id="patient-contact"></label>
+            <label>就诊日期: <input type="date" id="patient-visit-date"></label>
+            <label>临床诊断: <textarea id="patient-diagnosis"></textarea></label>
+            <button type="button" onclick="showForms()">保存并继续</button>
+        </fieldset>
+
+        <section id="forms" class="hidden">
+            <div class="header-logo">
+                <h1>元亨康复智能康复评定表</h1>
+            </div>
+            <h2>骨科术后评估量表</h2>
+            <form id="ortho-form">
+                <fieldset>
+                    <legend>主观资料</legend>
+                    <label>主诉（疼痛/NRS）: <textarea id="ortho-chief-complaint"></textarea></label>
+                    <label>现病史: <textarea id="ortho-present-history"></textarea></label>
+                    <label>既往史: <textarea id="ortho-past-history"></textarea></label>
+                    <label>治疗史: <textarea id="ortho-treatment-history"></textarea></label>
+                    <label>时间轴: <textarea id="ortho-timeline"></textarea></label>
+                </fieldset>
+                <fieldset>
+                    <legend>基本情况</legend>
+                    <label>肌肉围度 左: <input type="text" id="ortho-muscle-left"></label>
+                    <label>肌肉围度 右: <input type="text" id="ortho-muscle-right"></label>
+                    <label>肌肉围度 差异: <input type="text" id="ortho-muscle-diff"></label>
+                    <label>皮肤温度 健侧: <input type="text" id="ortho-skin-healthy"></label>
+                    <label>皮肤温度 患侧: <input type="text" id="ortho-skin-affected"></label>
+                    <label>肿胀程度: <input type="text" id="ortho-swelling"></label>
+                </fieldset>
+                <fieldset>
+                    <legend>灵活功能评估</legend>
+                    <table>
+                        <tr><th>ROM</th><th>肩</th><th>肘</th><th>髋</th><th>膝</th><th>踝</th></tr>
+                        <tr><td>左侧 A</td><td><input type="text" id="ortho-rom-left-a-shoulder"></td><td><input type="text" id="ortho-rom-left-a-elbow"></td><td><input type="text" id="ortho-rom-left-a-hip"></td><td><input type="text" id="ortho-rom-left-a-knee"></td><td><input type="text" id="ortho-rom-left-a-ankle"></td></tr>
+                        <tr><td>左侧 P</td><td><input type="text" id="ortho-rom-left-p-shoulder"></td><td><input type="text" id="ortho-rom-left-p-elbow"></td><td><input type="text" id="ortho-rom-left-p-hip"></td><td><input type="text" id="ortho-rom-left-p-knee"></td><td><input type="text" id="ortho-rom-left-p-ankle"></td></tr>
+                        <tr><td>右侧 A</td><td><input type="text" id="ortho-rom-right-a-shoulder"></td><td><input type="text" id="ortho-rom-right-a-elbow"></td><td><input type="text" id="ortho-rom-right-a-hip"></td><td><input type="text" id="ortho-rom-right-a-knee"></td><td><input type="text" id="ortho-rom-right-a-ankle"></td></tr>
+                        <tr><td>右侧 P</td><td><input type="text" id="ortho-rom-right-p-shoulder"></td><td><input type="text" id="ortho-rom-right-p-elbow"></td><td><input type="text" id="ortho-rom-right-p-hip"></td><td><input type="text" id="ortho-rom-right-p-knee"></td><td><input type="text" id="ortho-rom-right-p-ankle"></td></tr>
+                        <tr><td>差异</td><td><input type="text" id="ortho-rom-diff-shoulder"></td><td><input type="text" id="ortho-rom-diff-elbow"></td><td><input type="text" id="ortho-rom-diff-hip"></td><td><input type="text" id="ortho-rom-diff-knee"></td><td><input type="text" id="ortho-rom-diff-ankle"></td></tr>
+                    </table>
+                    <label>VAS: <input type="text" id="ortho-vas"></label>
+                </fieldset>
+                <fieldset>
+                    <legend>肌肉柔韧性</legend>
+                    <textarea id="ortho-muscle-flex"></textarea>
+                </fieldset>
+                <fieldset>
+                    <legend>徒手肌力评估</legend>
+                    <textarea id="ortho-manual-strength"></textarea>
+                </fieldset>
+                <fieldset>
+                    <legend>协调功能评估</legend>
+                    <fieldset>
+                        <legend>基本协调功能</legend>
+                        <label>A1 关节深层稳定性: <input type="text" id="ortho-a1"></label>
+                        <label>A2 关节位置觉: <input type="text" id="ortho-a2"></label>
+                        <label>B1 反馈-静态: <input type="text" id="ortho-b1"></label>
+                        <label>B2 反馈-动态: <input type="text" id="ortho-b2"></label>
+                        <label>C1 前馈落地稳定性测试: <input type="text" id="ortho-c1"></label>
+                        <label>C2 前馈跳跃测试（小跳、蹲跳、连跳）: <input type="text" id="ortho-c2"></label>
+                    </fieldset>
+                    <label>核心稳定协调功能评估: <textarea id="ortho-core-stab"></textarea></label>
+                    <label>步态协调功能评估: <textarea id="ortho-gait-coord"></textarea></label>
+                </fieldset>
+                <fieldset>
+                    <legend>骨科特殊测试</legend>
+                    <textarea id="ortho-special-tests"></textarea>
+                </fieldset>
+                <fieldset>
+                    <legend>运动控制</legend>
+                    <fieldset>
+                        <legend>过头深蹲测试</legend>
+                        <table>
+                            <tr><th>观察</th><th>检查点</th><th>动作观察</th><th>左侧</th><th>右侧</th></tr>
+                            <tr><td>前面观</td><td>足部</td><td>足外转</td><td><input type="text" id="ortho-squat-front-foot-ext-left"></td><td><input type="text" id="ortho-squat-front-foot-ext-right"></td></tr>
+                            <tr><td></td><td>足部</td><td>足部变平</td><td><input type="text" id="ortho-squat-front-foot-flat-left"></td><td><input type="text" id="ortho-squat-front-foot-flat-right"></td></tr>
+                            <tr><td></td><td>膝</td><td>膝内扣</td><td><input type="text" id="ortho-squat-front-knee-val-left"></td><td><input type="text" id="ortho-squat-front-knee-val-right"></td></tr>
+                            <tr><td>侧面观</td><td>腰椎-骨盆-髋关节联合LPHC</td><td>过分前倾</td><td><input type="text" id="ortho-squat-side-lphc-lean-left"></td><td><input type="text" id="ortho-squat-side-lphc-lean-right"></td></tr>
+                            <tr><td></td><td></td><td>弓腰</td><td><input type="text" id="ortho-squat-side-arch-left"></td><td><input type="text" id="ortho-squat-side-arch-right"></td></tr>
+                            <tr><td></td><td>肩部</td><td>手臂前摆</td><td><input type="text" id="ortho-squat-side-shoulder-swing-left"></td><td><input type="text" id="ortho-squat-side-shoulder-swing-right"></td></tr>
+                            <tr><td>后面观</td><td>足部</td><td>足部变平</td><td><input type="text" id="ortho-squat-back-foot-flat-left"></td><td><input type="text" id="ortho-squat-back-foot-flat-right"></td></tr>
+                            <tr><td></td><td>腰椎-骨盆-髋关节联合LPHC</td><td>重心偏移</td><td><input type="text" id="ortho-squat-back-lphc-shift-left"></td><td><input type="text" id="ortho-squat-back-lphc-shift-right"></td></tr>
+                        </table>
+                    </fieldset>
+                    <fieldset>
+                        <legend>单腿蹲评估</legend>
+                        <table>
+                            <tr><th>观察</th><th>检查点</th><th>动作观察</th><th>左侧</th><th>右侧</th></tr>
+                            <tr><td>前面</td><td>膝</td><td>膝内扣</td><td><input type="text" id="ortho-single-squat-knee-val-left"></td><td><input type="text" id="ortho-single-squat-knee-val-right"></td></tr>
+                            <tr><td></td><td>腰椎-骨盆-髋关节联合LPHC</td><td>髋上抬</td><td><input type="text" id="ortho-single-squat-hip-elev-left"></td><td><input type="text" id="ortho-single-squat-hip-elev-right"></td></tr>
+                            <tr><td></td><td></td><td>髋下降</td><td><input type="text" id="ortho-single-squat-hip-drop-left"></td><td><input type="text" id="ortho-single-squat-hip-drop-right"></td></tr>
+                            <tr><td></td><td>上肢</td><td>躯干内旋</td><td><input type="text" id="ortho-single-squat-torso-int-left"></td><td><input type="text" id="ortho-single-squat-torso-int-right"></td></tr>
+                            <tr><td></td><td></td><td>躯干外旋</td><td><input type="text" id="ortho-single-squat-torso-ext-left"></td><td><input type="text" id="ortho-single-squat-torso-ext-right"></td></tr>
+                        </table>
+                    </fieldset>
+                    <fieldset>
+                        <legend>俯卧撑评估</legend>
+                        <table>
+                            <tr><th>检查点</th><th>动作观察</th><th>YES</th></tr>
+                            <tr><td>腰椎-骨盆-髋关节联合LPHC</td><td>腰下沉</td><td><input type="text" id="ortho-pushup-lphc-sink"></td></tr>
+                            <tr><td></td><td>腰拱起</td><td><input type="text" id="ortho-pushup-lphc-arch"></td></tr>
+                            <tr><td>肩</td><td>耸肩</td><td><input type="text" id="ortho-pushup-shoulder-shrug"></td></tr>
+                            <tr><td></td><td>翼状</td><td><input type="text" id="ortho-pushup-shoulder-wing"></td></tr>
+                            <tr><td>头/颈椎</td><td>过伸</td><td><input type="text" id="ortho-pushup-head-ext"></td></tr>
+                        </table>
+                    </fieldset>
+                    <fieldset>
+                        <legend>站姿划船评估</legend>
+                        <table>
+                            <tr><th>检查点</th><th>动作观察</th><th>YES</th></tr>
+                            <tr><td>腰椎-骨盆-髋关节联合LPHC</td><td>塌腰</td><td><input type="text" id="ortho-row-lphc-collapse"></td></tr>
+                            <tr><td>肩</td><td>耸肩</td><td><input type="text" id="ortho-row-shoulder-shrug"></td></tr>
+                            <tr><td>头</td><td>头前移</td><td><input type="text" id="ortho-row-head-forward"></td></tr>
+                        </table>
+                    </fieldset>
+                    <fieldset>
+                        <legend>站立过头举哑铃评估</legend>
+                        <table>
+                            <tr><th>检查点</th><th>动作观察</th><th>YES</th></tr>
+                            <tr><td>腰椎-骨盆-髋关节联合LPHC</td><td>塌腰</td><td><input type="text" id="ortho-press-lphc-collapse"></td></tr>
+                            <tr><td>肩</td><td>手臂前倾</td><td><input type="text" id="ortho-press-arm-tilt"></td></tr>
+                            <tr><td></td><td>屈肘</td><td><input type="text" id="ortho-press-elbow-flex"></td></tr>
+                            <tr><td></td><td>耸肩</td><td><input type="text" id="ortho-press-shoulder-shrug"></td></tr>
+                            <tr><td>头</td><td>头前移</td><td><input type="text" id="ortho-press-head-forward"></td></tr>
+                        </table>
+                    </fieldset>
+                    <fieldset>
+                        <legend>Y-Balance单腿落地测试</legend>
+                        <label>备注：总分=（A+PM+PL)/3*LL*100%）；双侧差异%=1-（非优势侧/优势侧）*100%</label>
+                        <label>L 前侧A(cm）: <input type="text" id="ortho-ybal-l-a"></label>
+                        <label>R 前侧A(cm）: <input type="text" id="ortho-ybal-r-a"></label>
+                        <label>双侧差异% A: <input type="text" id="ortho-ybal-diff-a"></label>
+                        <label>参考标准% A: ≤5</label>
+                        <label>L 后内侧PM（cm）: <input type="text" id="ortho-ybal-l-pm"></label>
+                        <label>R 后内侧PM（cm）: <input type="text" id="ortho-ybal-r-pm"></label>
+                        <label>双侧差异% PM: <input type="text" id="ortho-ybal-diff-pm"></label>
+                        <label>参考标准% PM: ≤5</label>
+                        <label>L 后外侧PL（cm）: <input type="text" id="ortho-ybal-l-pl"></label>
+                        <label>R 后外侧PL（cm）: <input type="text" id="ortho-ybal-r-pl"></label>
+                        <label>双侧差异% PL: <input type="text" id="ortho-ybal-diff-pl"></label>
+                        <label>参考标准% PL: ≤5</label>
+                        <label>总分%: <input type="text" id="ortho-ybal-total"></label>
+                        <label>总分≥95%，双侧差异≤5%</label>
+                        <label>下肢长度LL（cm）: <input type="text" id="ortho-ybal-ll"></label>
+                    </fieldset>
+                    <fieldset>
+                        <legend>水平外展测试</legend>
+                        <table>
+                            <tr><th>检查点</th><th>动作观察</th><th>YES</th></tr>
+                            <tr><td>肩</td><td>耸肩</td><td><input type="text" id="ortho-abd-shoulder-shrug"></td></tr>
+                            <tr><td></td><td>肩前伸</td><td><input type="text" id="ortho-abd-shoulder-pro"></td></tr>
+                            <tr><td>肘</td><td>屈肘</td><td><input type="text" id="ortho-abd-elbow-flex"></td></tr>
+                        </table>
+                    </fieldset>
+                    <fieldset>
+                        <legend>上肢旋转测试</legend>
+                        <table>
+                            <tr><th>检查点</th><th>动作观察</th><th>YES</th></tr>
+                            <tr><td>肩</td><td>耸肩（内旋）</td><td><input type="text" id="ortho-rot-shoulder-shrug-int"></td></tr>
+                            <tr><td></td><td>肩前伸（内旋）</td><td><input type="text" id="ortho-rot-shoulder-pro-int"></td></tr>
+                            <tr><td>手</td><td>手远离墙壁（内旋）</td><td><input type="text" id="ortho-rot-hand-away-int"></td></tr>
+                            <tr><td></td><td>手远离墙壁（外旋）</td><td><input type="text" id="ortho-rot-hand-away-ext"></td></tr>
+                        </table>
+                    </fieldset>
+                    <fieldset>
+                        <legend>肩屈曲测试</legend>
+                        <table>
+                            <tr><th>检查点</th><th>动作观察</th><th>YES</th></tr>
+                            <tr><td>肩</td><td>耸肩</td><td><input type="text" id="ortho-flex-shoulder-shrug"></td></tr>
+                            <tr><td>腰</td><td>塌腰</td><td><input type="text" id="ortho-flex-waist-collapse"></td></tr>
+                            <tr><td>肘</td><td>屈肘</td><td><input type="text" id="ortho-flex-elbow-flex"></td></tr>
+                        </table>
+                    </fieldset>
+                    <fieldset>
+                        <legend>落地错误评分系统</legend>
+                        <table>
+                            <tr><th>指标</th><th>得分（0-1）</th></tr>
+                            <tr><td>侧面观 跳下时刚触底 屈膝＞30°</td><td><input type="text" id="ortho-land-side-knee-30"></td></tr>
+                            <tr><td>屈髋＞屈膝</td><td><input type="text" id="ortho-land-side-hip-knee"></td></tr>
+                            <tr><td>前脚先触底</td><td><input type="text" id="ortho-land-side-front-foot"></td></tr>
+                            <tr><td>触地后下蹲过程 下肢所有关节进一步屈曲</td><td><input type="text" id="ortho-land-squat-joints-flex"></td></tr>
+                            <tr><td>给人感觉印象 轻柔，流畅</td><td><input type="text" id="ortho-land-impress-soft"></td></tr>
+                            <tr><td>跳下时刚触地 无膝外翻</td><td><input type="text" id="ortho-land-no-valgus"></td></tr>
+                            <tr><td>正面观 躯干左右倾斜</td><td><input type="text" id="ortho-land-front-torso-tilt"></td></tr>
+                            <tr><td>脚对称（无一前一后）</td><td><input type="text" id="ortho-land-feet-sym"></td></tr>
+                            <tr><td>触地后下蹲过程 无膝进一步外翻过程</td><td><input type="text" id="ortho-land-no-further-valgus"></td></tr>
+                            <tr><td>足无旋转</td><td><input type="text" id="ortho-land-foot-no-rot"></td></tr>
+                            <tr><td>总分:</td><td><input type="text" id="ortho-land-total"></td></tr>
+                        </table>
+                    </fieldset>
+                    <fieldset>
+                        <legend>上肢戴维斯</legend>
+                        <table>
+                            <tr><th>两点距离</th><th>重复次数</th><th>时间</th><th>重复表现</th></tr>
+                            <tr><td>36cm</td><td>1</td><td>15s</td><td><input type="text" id="ortho-davis-1"></td></tr>
+                            <tr><td>36cm</td><td>2</td><td>15s</td><td><input type="text" id="ortho-davis-2"></td></tr>
+                            <tr><td>36cm</td><td>3</td><td>15s</td><td><input type="text" id="ortho-davis-3"></td></tr>
+                        </table>
+                    </fieldset>
+                </fieldset>
+                <fieldset>
+                    <legend>步态分析</legend>
+                    <textarea id="ortho-gait-analysis"></textarea>
+                </fieldset>
+                <fieldset>
+                    <legend>足底压力测试</legend>
+                    <textarea id="ortho-plantar-press"></textarea>
+                </fieldset>
+                <fieldset>
+                    <legend>运动康复建议</legend>
+                    <label>运动康复目标 （功能重塑期） A: <input type="text" id="ortho-goal-a"></label>
+                    <label>B: <input type="text" id="ortho-goal-b"></label>
+                    <label>C: <input type="text" id="ortho-goal-c"></label>
+                    <label>灵活性: <textarea id="ortho-flex-sug"></textarea></label>
+                    <label>协调性: <textarea id="ortho-coord-sug"></textarea></label>
+                    <label>耐力: <textarea id="ortho-endur-sug"></textarea></label>
+                    <label>力量: <textarea id="ortho-strength-sug"></textarea></label>
+                    <label>速度: <textarea id="ortho-speed-sug"></textarea></label>
+                </fieldset>
+                <fieldset>
+                    <legend>康复周期与计划</legend>
+                    <label>1、目前首要解决的功能障碍: <textarea id="ortho-impair-1"></textarea></label>
+                    <label>2、功能训练项目: <textarea id="ortho-train-2"></textarea></label>
+                    <label>3、手法治疗项目: <textarea id="ortho-manual-3"></textarea></label>
+                    <label>4、物理因子治疗项目: <textarea id="ortho-phys-4"></textarea></label>
+                    <label>5、其他康复治疗项目: <textarea id="ortho-other-5"></textarea></label>
+                    <label>6、康复周期时间、频率: <textarea id="ortho-cycle-6"></textarea></label>
+                    <label>第一阶段 周- 周， 天/周， 次/天: <input type="text" id="ortho-stage-1"></label>
+                    <label>7、训练计划</label>
+                    <table>
+                        <tr><th>时间</th><th>周一</th><th>周二</th><th>周三</th><th>周四</th><th>周五</th><th>周六</th><th>周日</th></tr>
+                        <tr><td>上午</td><td><input type="text" id="ortho-plan-mon-am"></td><td><input type="text" id="ortho-plan-tue-am"></td><td><input type="text" id="ortho-plan-wed-am"></td><td><input type="text" id="ortho-plan-thu-am"></td><td><input type="text" id="ortho-plan-fri-am"></td><td><input type="text" id="ortho-plan-sat-am"></td><td><input type="text" id="ortho-plan-sun-am"></td></tr>
+                        <tr><td>下午</td><td><input type="text" id="ortho-plan-mon-pm"></td><td><input type="text" id="ortho-plan-tue-pm"></td><td><input type="text" id="ortho-plan-wed-pm"></td><td><input type="text" id="ortho-plan-thu-pm"></td><td><input type="text" id="ortho-plan-fri-pm"></td><td><input type="text" id="ortho-plan-sat-pm"></td><td><input type="text" id="ortho-plan-sun-pm"></td></tr>
+                    </table>
+                </fieldset>
+            </form>
+            <button class="export-btn" onclick="exportData()">导出数据</button>
+        </section>
+    </section>
+
+    <script>
+        const painData = {};
+        
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (document.getElementById('username').value === 'therapist' && document.getElementById('password').value === 'password') {
+                document.getElementById('login').classList.add('hidden');
+                document.getElementById('main').classList.remove('hidden');
+            } else {
+                alert('无效凭证');
+            }
+        });
+
+        function showForms() {
+            document.getElementById('patient-creation').classList.add('hidden');
+            document.getElementById('forms').classList.remove('hidden');
+        }
+
+        document.querySelectorAll('.body-part').forEach(part => {
+            part.addEventListener('click', () => {
+                const partName = part.dataset.part;
+                const level = prompt('疼痛等级 (NRS):');
+                const note = prompt('备注:');
+                painData[partName] = { level, note };
+                console.log(painData);
+            });
+        });
+
+        function exportData() {
+            const data = {
+                patient: {
+                    name: document.getElementById('patient-name').value,
+                    age: document.getElementById('patient-age').value,
+                    gender: document.getElementById('patient-gender').value,
+                    occupation: document.getElementById('patient-occupation').value,
+                    contact: document.getElementById('patient-contact').value,
+                    visitDate: document.getElementById('patient-visit-date').value,
+                    diagnosis: document.getElementById('patient-diagnosis').value
+                },
+                ortho: {},
+                pain: painData
+            };
+
+            const orthoInputs = document.querySelectorAll('#ortho-form input, #ortho-form textarea');
+            orthoInputs.forEach(input => {
+                if (input.id) data.ortho[input.id] = input.value;
+            });
+
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'ortho_patient_data.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
